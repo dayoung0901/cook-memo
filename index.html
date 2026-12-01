@@ -1,0 +1,1077 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>요리 메모</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&family=Gothic+A1:wght@500;700;900&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#1E7A46">
+<style>
+:root{--paper:#fff;--sheet:#fff;--ink:#16241B;--muted:#55655A;--line:#CFE0D5;--tone:#E8F3EC;--green:#1E7A46;--green-d:#155C34;--mint:#16A085;--hot:#D63A25;--tape:#F6D860;--hl:#FFE55C;--night:#17452F;--night2:#1F5A3D;--dim:#C4DDCE;--font:"Gothic A1","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;--hand:"Gaegu","Gothic A1","Malgun Gothic",sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:clip}
+body{font-family:var(--font);font-weight:500;color:var(--ink);background:var(--tone);word-break:keep-all;min-height:100vh;padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0)}
+button,input,textarea,select{font:inherit;color:inherit}
+button{border:0;cursor:pointer}
+input,textarea,select{border:1.5px solid var(--line);border-radius:10px;padding:11px 12px;background:#fff;width:100%;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--green)}
+.wrap{max-width:560px;margin:0 auto;padding:18px 18px 110px;min-height:100vh;position:relative;background:var(--paper)}
+.h1{font-family:var(--hand);font-size:40px;font-weight:700;letter-spacing:-.01em;line-height:1.05;margin:0;color:var(--green-d);text-wrap:balance}
+.h2{font-family:var(--hand);font-size:26px;font-weight:700;line-height:1.15;margin:28px 0 10px;width:fit-content;padding:0 4px;background:linear-gradient(transparent 58%,var(--hl) 58%)}
+.meta{font-size:13px;color:var(--muted);line-height:1.55}
+.card{background:var(--sheet);border:1.5px solid var(--green);border-radius:12px;padding:14px 16px;margin-top:12px}
+.row{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.grow{flex:1;min-width:0}
+.btn{background:var(--hot);color:#fff;border-radius:14px;padding:14px 20px;font-size:15px;font-weight:700;text-align:center;display:inline-block;text-decoration:none;transition:transform .12s cubic-bezier(.2,.8,.2,1)}
+.btn:active{transform:scale(.97)}
+.btn.alt{background:var(--tone);color:var(--green-d)}
+.btn.small{padding:9px 14px;font-size:13px;border-radius:10px}
+.btn.danger{background:#fff;color:var(--hot);border:1.5px solid var(--hot)}
+.btn:disabled{opacity:.35;cursor:default}
+.pill{display:inline-block;background:var(--tone);color:var(--green-d);font-weight:700;border-radius:999px;padding:8px 14px;font-size:13px;cursor:pointer;border:0}
+.pill.on{background:var(--green);color:#fff}
+.head-band{margin:-18px -18px 0;padding:18px 20px 20px;background:var(--green);color:#fff}
+.head-band .meta,.head-band .home-intro{color:#EAF5EE}
+.head-band .h1{color:#fff;margin-top:6px}
+.home-intro{margin:8px 0 0;font-size:14px;line-height:1.6;color:var(--muted)}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);margin:0 -18px;border-bottom:2px solid var(--green)}
+.tab{background:#fff;color:var(--muted);font-size:14px;font-weight:700;padding:14px 2px;border-right:1px solid var(--line);white-space:nowrap}
+.tab:last-child{border-right:0}
+.tab.on{background:var(--tone);color:var(--green-d)}
+.week-table{width:100%;border-collapse:collapse;table-layout:fixed;margin:18px 0 16px}
+.week-table th,.week-table td{border:1.5px solid var(--green);text-align:center}
+.week-table th{background:var(--tone);color:var(--green-d);font-size:13px;padding:6px 0}
+.week-table td{height:66px;font-size:12px;font-weight:700;line-height:1.3;padding:3px;overflow:hidden;overflow-wrap:anywhere;cursor:pointer}
+.week-table .today{background:var(--hl)}
+.week-table td.empty{color:var(--muted);font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:8px 10px;margin-top:10px}
+.tape{display:inline-block;font-family:var(--hand);font-weight:700;font-size:19px;line-height:1.2;background:var(--tape);color:var(--ink);padding:1px 11px;transform:rotate(-2deg)}
+.tape:nth-child(even){transform:rotate(1.5deg)}
+.tape.no{background:#E1E8E3}
+@media(prefers-reduced-motion:no-preference){.tape{animation:stick .4s cubic-bezier(.16,1,.3,1) backwards}}
+@keyframes stick{from{transform:rotate(-9deg) scale(1.18)}}
+.recipe-card{position:relative;display:flex;gap:14px;align-items:center;cursor:pointer;border-top:0;border-radius:4px 4px 16px 16px;padding:26px 16px 16px;margin-top:20px}
+.recipe-card::before{content:"";position:absolute;left:-6px;right:-6px;top:-2px;height:14px;border-radius:8px 8px 3px 3px;background:var(--mint)}
+.recipe-card.lack::before{background:#B4C4BA}
+.recipe-name{display:block;font-family:var(--hand);font-size:27px;font-weight:700;line-height:1.1}
+.recipe-card .tape{margin-top:8px}
+.recipe-thumb{width:96px;aspect-ratio:4/3;flex:none;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:10px;background:var(--tone);color:var(--muted);font-size:11px;text-align:center}
+.recipe-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.week-thumb{width:64px;border-radius:8px}
+.recipe-thumb.portrait{width:72px;aspect-ratio:9/16}
+.week-thumb.portrait{width:45px}
+.compare-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.compare-column{background:var(--sheet);border:1.5px solid var(--line);border-radius:12px;padding:14px;min-width:0;overflow-wrap:anywhere}
+.compare-column ol{padding-left:20px;margin:8px 0 0}.compare-column li{margin-bottom:8px;font-size:13px;line-height:1.5}
+.compare-head{display:flex;align-items:center;gap:8px}
+.compare-controls{display:flex;gap:6px;margin-top:12px}
+#vDetail.comparing #dPlayer > div > div{width:min(100%,180px)!important}
+.check{width:28px;height:28px;border-radius:7px;border:2px solid var(--green);background:#fff;flex:none;cursor:pointer}
+.check.on{background:var(--green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/20px no-repeat}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--sheet);border-top:2px solid var(--green);padding:12px 18px calc(12px + env(safe-area-inset-bottom,0));display:flex;flex-wrap:wrap;gap:10px;justify-content:center;z-index:5}
+.bar .btn{flex:1 1 30%;max-width:520px;padding:15px 8px;font-size:16px;white-space:nowrap}
+.lbl{font-size:13px;font-weight:700;color:var(--green-d);margin:14px 0 5px}
+.empty{padding:28px 0;text-align:center}
+.cook{position:fixed;inset:0;background:var(--night);color:#fff;display:flex;flex-direction:column;padding:22px;z-index:20;overflow-y:auto}
+.cook .meta{color:var(--dim)}
+.cook .pill,.cook .btn.alt{background:var(--night2);color:#fff}
+.cook .card{border-color:var(--night2)}
+#cookText{font-family:var(--hand);font-size:44px;font-weight:700;line-height:1.2;text-wrap:balance}
+.hidden{display:none !important}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;background:var(--green-d);color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;z-index:30;max-width:90vw}
+.ing-row,.step-row{background:var(--tone);border-radius:12px;padding:10px;margin-top:8px}
+.ing-row .r1{display:flex;gap:6px}
+.ing-row .r1 input:nth-child(1){flex:2}
+.ing-row .r1 input:nth-child(2){flex:1}
+.ing-row .r1 input:nth-child(3){flex:.7}
+.small-x{background:transparent;color:var(--hot);padding:6px 8px;font-size:18px;min-width:40px;min-height:40px}
+.section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:28px 0 4px}
+.section-head .h2{margin:0}
+.flow-note{padding:16px;border-radius:12px;background:var(--tone);margin-top:20px}
+.flow-note b{font-size:14px}.flow-note .meta{margin-top:4px}
+.flow-note .pill{background:#fff}
+.video-entry{margin-top:20px;padding:16px;border:1.5px solid var(--green);border-radius:12px}
+.video-entry .lbl{margin-top:0}
+.video-entry .btn{margin-top:10px;width:100%}
+.detail-actions{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.detail-actions .btn{flex:1;min-width:130px}
+.detail-footer{display:flex;flex-wrap:wrap;gap:8px;margin-top:28px;padding-top:16px;border-top:1px solid var(--line)}
+.detail-footer .btn{flex:1 1 30%}
+.detail-footer .danger{flex-basis:100%;margin-top:28px}
+.week-options{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:14px 0}
+.tbar{height:8px;min-width:8px;border-radius:4px;background:var(--mint);margin-top:6px}
+:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.cook :focus-visible,.head-band :focus-visible{outline-color:#fff}
+::selection{background:var(--hl);color:var(--ink)}
+input,textarea{caret-color:var(--green)}
+::placeholder{color:var(--muted);opacity:1}
+input[type=checkbox]{accent-color:var(--green)}
+input[type=number],#total,#left,#cookTime,.estimate-sum{font-variant-numeric:tabular-nums}
+a{color:var(--green-d);text-underline-offset:3px}
+.card>.h2:first-child{margin-top:0}
+.shop-row{align-items:flex-start}
+.shop-row .check{margin-top:2px}
+.shop-row .small-x{margin-top:-8px}
+.shop-row .meta{margin-top:2px}
+.shop-inputs{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:10px}
+.shop-inputs input{width:104px;padding:8px 10px;text-align:right}
+.estimate-sum{font-family:var(--hand);font-size:36px;font-weight:700;line-height:1.1;margin-top:10px}
+.totals .row{border:0;padding:8px 0 0}
+.totals .row:first-child{padding-top:0}
+.totals .meta{white-space:nowrap}
+.totals b{text-align:right}
+</style>
+</head>
+<body>
+
+<!-- 홈 -->
+<main class="wrap" id="vHome">
+  <header class="head-band">
+    <div class="meta" id="today"></div>
+    <h1 class="h1" id="homeTitle">오늘 뭐 해먹지</h1>
+    <p class="home-intro" id="homeIntro">좋아하는 요리 영상을 내 레시피로 모아두세요.</p>
+  </header>
+  <nav class="tabs" aria-label="메뉴">
+    <button class="tab on" data-tab="recipes">레시피북</button>
+    <button class="tab" data-tab="book">식단</button>
+    <button class="tab" data-tab="shop">장보기</button>
+    <button class="tab" data-tab="cart" id="cartNav">장바구니</button>
+  </nav>
+
+  <section id="tabRecipes">
+    <table class="week-table" id="weekStrip" aria-label="이번 주 식단"></table>
+    <input id="q" type="search" placeholder="요리나 재료 이름으로 찾기" aria-label="요리나 재료 검색">
+    <input id="pantry" type="text" placeholder="집에 있는 재료 (예: 감자, 양파, 계란)" aria-label="집에 있는 재료" style="margin-top:8px">
+    <div class="chips" id="pantryChips"></div>
+    <div class="section-head"><div class="h2" id="listHeading">저장한 레시피</div><span class="meta" id="recipeCount"></span></div>
+    <div id="list"></div>
+  </section>
+
+  <section id="tabBook" class="hidden">
+    <div class="week-options"><button class="pill on" id="showWeek">이번 주</button><button class="pill" id="showMonth">한 달</button></div>
+    <div id="weekView">
+    <div class="meta">재료가 겹치는 요리를 먼저 추천해요. 날짜별로 바꿀 수 있어요.</div>
+    <div class="h2" id="weekHeading">이번 주 추천</div>
+    <div id="weekPlan"></div>
+    <div class="week-options"><button class="btn alt small" id="weekRefill">빈 날짜 추천 채우기</button><button class="btn small" id="weekToShop">이번 주 재료 장보기 →</button></div>
+    <div class="h2">레시피 선택 변경</div>
+    <div class="card" id="weekList"></div>
+    <div class="h2">고른 요리에 필요한 재료</div>
+    <div class="meta">같은 재료는 한 줄로 모았어요. 양은 레시피에 적힌 그대로예요.</div>
+    <div class="card" id="weekIngs"></div>
+    <div class="flow-note"><b>다음은 장보기</b><div class="meta">고른 요리의 재료를 모아 필요한 것만 장바구니에 담아보세요.</div><button class="pill" data-tab="shop" style="margin-top:10px">장보기 목록 보기 →</button></div>
+    </div>
+    <div id="monthView" class="hidden">
+      <div class="h2" id="monthHeading"></div>
+      <div class="meta">저장한 레시피로 추천했어요. 날짜별 요리는 직접 바꿀 수 있어요.</div>
+      <div id="monthPlan"></div>
+      <button class="btn small" id="monthToShop" style="width:100%;margin-top:16px">한 달 재료 장보기 →</button>
+    </div>
+  </section>
+
+  <section id="tabShop" class="hidden">
+    <div id="shopListView">
+      <div class="h2">필요한 재료</div>
+      <div class="meta">참고 가격은 공공기관 조사 가격이라 쿠팡 판매가격과 다를 수 있어요.</div>
+      <details style="margin-top:8px"><summary class="meta">공공데이터 연결 설정</summary><label class="lbl" for="priceKey">공공데이터 인증키</label><input id="priceKey" type="password" autocomplete="off"><button class="pill" id="savePriceKey" style="margin-top:8px">연결하기</button><div class="meta" id="priceKeyStatus"></div></details>
+      <button class="btn" id="addToCart" style="width:100%;margin-top:12px;position:sticky;top:8px;z-index:3">선택한 재료 담기</button>
+      <div class="card" id="estimate"></div>
+      <div class="card" id="shopList"></div>
+      <div class="row" style="margin-top:10px"><input id="newItem" placeholder="직접 추가할 재료"><button class="btn small" id="addItem">추가</button></div>
+    </div>
+    <div id="shopCartView" class="hidden">
+    <div class="h2">담은 재료</div>
+    <div class="meta">담은 재료의 가격과 수량을 입력하면 예상 금액을 볼 수 있어요. 합계에는 입력한 가격만 반영돼요.</div>
+    <div class="card" id="cartList"></div>
+    <div class="card totals">
+      <div class="row"><label class="grow meta" for="budget">예산</label><input id="budget" type="number" min="0" inputmode="numeric" style="width:140px;text-align:right"><span class="meta">원</span></div>
+      <div class="row"><span class="grow meta">예상 합계</span><b id="total">0원</b></div>
+      <div class="row"><span class="grow meta">남은 금액</span><b id="left">-</b></div>
+    </div>
+    <div class="meta" style="margin-top:14px">쿠팡에서 상품을 직접 고를 수 있어요. 가격은 직접 입력하며, 쿠팡 장바구니와 자동으로 연결되지는 않아요.</div>
+    </div>
+  </section>
+</main>
+
+<div class="bar hidden" id="barAdd"><button class="btn" id="btnNew">+ 영상으로 레시피 추가</button></div>
+
+<!-- 레시피 상세 -->
+<main class="wrap hidden" id="vDetail">
+  <button class="pill" id="backHome">← 목록</button>
+  <h1 class="h1" id="dTitle" style="margin-top:14px"></h1>
+  <div class="meta" id="dMeta"></div>
+  <div class="meta hidden" id="dAnalysis" style="margin-top:8px"></div>
+  <div class="row" style="padding:10px 0;border:0"><a id="dVideo" class="meta" target="_blank" rel="noopener" style="color:var(--ink)">영상 열기</a></div>
+  <div id="dPlayer" class="hidden" style="margin-bottom:10px"></div>
+  <div class="detail-actions"><button class="btn" id="dCook">요리 시작</button><button class="btn alt" id="dCompare">다른 레시피와 비교</button></div>
+  <section id="comparePanel" class="hidden">
+    <button class="pill" id="compareClose">← 비교 닫기</button>
+    <div class="h2">어떤 레시피와 비교할까요?</div>
+    <div class="meta">비교할 레시피를 선택해 주세요. 같은 이름의 요리가 먼저 보여요.</div>
+    <select id="compareSelect" aria-label="비교할 레시피" style="margin-top:8px"></select>
+    <div class="compare-controls" aria-label="비교 항목">
+      <button class="pill on" id="compareIngredients" aria-pressed="true">재료</button>
+      <button class="pill" id="compareSteps" aria-pressed="false">조리 순서</button>
+    </div>
+    <div id="compareResult" class="compare-grid"></div>
+    <button class="btn alt small hidden" id="compareMore" style="margin-top:10px;width:100%">전체 보기</button>
+  </section>
+  <div id="detailContents">
+    <div class="h2">재료</div>
+    <div class="card" id="dIngs"></div>
+    <div class="h2">단계</div>
+    <div class="card" id="dSteps"></div>
+  </div>
+  <div class="detail-footer">
+    <button class="btn alt" id="dToWeek">이번 주에 넣기</button>
+    <button class="btn alt" id="dToShop">장보기에 담기</button>
+    <button class="btn alt" id="dEdit">고치기</button>
+    <button class="btn danger" id="dDel">삭제</button>
+  </div>
+</main>
+
+<!-- 레시피 편집 -->
+<main class="wrap hidden" id="vEdit">
+  <button class="pill" id="editCancel">← 취소</button>
+  <h1 class="h1" id="editHead" style="margin-top:14px">레시피 추가</h1>
+  <p class="home-intro">영상 링크를 넣으면 재료와 조리 순서를 정리해요.</p>
+  <div class="video-entry">
+    <label class="lbl" for="fUrl" style="display:block">요리 영상 링크</label><input id="fUrl" type="url" inputmode="url" placeholder="YouTube · Instagram · 네이버 공개 영상 링크">
+    <button class="btn" id="fAuto">영상에서 레시피 자동 채우기</button>
+    <div class="meta" id="fAnalysisStatus" style="margin-top:8px">공개 영상을 분석해 초안을 만들어요. 결과를 확인한 뒤 저장하세요.</div>
+  </div>
+  <div class="section-head"><div class="h2">레시피 확인</div><span class="meta">분석 후 수정 가능</span></div>
+  <label class="lbl" for="fTitle" style="display:block">요리 이름</label><input id="fTitle" placeholder="영상 분석 시 자동으로 입력돼요">
+  <label class="lbl" for="fServ" style="display:block">몇 인분</label><input id="fServ" type="number" min="1" value="2" inputmode="numeric">
+  <input id="fAnalysisNotes" type="hidden" value="[]">
+  <div class="h2">재료</div>
+  <div class="meta">재료마다 손질법, 세척, 남은 재료 보관법을 적어 두면 요리 화면에서 볼 수 있어요.</div>
+  <div id="fIngs"></div>
+  <button class="btn alt small" id="addIngRow" style="margin-top:10px">+ 재료 추가</button>
+  <div class="h2">단계</div>
+  <div id="fSteps"></div>
+  <button class="btn alt small" id="addStepRow" style="margin-top:10px">+ 단계 추가</button>
+  <div class="h2">자막 (선택)</div>
+  <div class="meta">직접 붙여넣은 자막에 시간이 있으면 단계별 영상 구간을 맞추는 데 사용해요.</div>
+  <textarea id="fSubs" rows="6" aria-label="자막" placeholder="0:05 오징어와 새우 넣고 볶아요&#10;0:40 대파 넣어요" style="margin-top:8px"></textarea>
+  <div class="bar"><button class="btn" id="fSave">저장</button></div>
+  <div style="height:70px"></div>
+</main>
+
+<!-- 요리 모드 -->
+<div class="cook hidden" id="vCook">
+  <div class="row" style="border:0;padding:0"><button class="pill" id="cookExit">나가기</button><span class="grow" style="text-align:right" id="cookN"></span></div>
+  <div class="meta" id="cookTitle" style="margin-top:14px"></div>
+  <div id="cookPlayer" class="hidden" style="margin-top:12px"></div>
+  <div style="flex:1;display:flex;flex-direction:column;justify-content:center">
+    <div id="cookText"></div>
+    <div class="meta" id="cookIngs" style="font-size:17px;margin-top:18px;line-height:1.6"></div>
+  </div>
+  <div class="card" style="background:var(--night2);margin-top:0" id="cookTimer">
+    <div class="meta">이 단계 타이머</div>
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div id="cookTime" style="font-size:52px;font-weight:900;font-variant-numeric:tabular-nums">0:00</div>
+      <button class="btn" id="cookStart" style="background:var(--hot);color:#fff">시작</button>
+    </div>
+  </div>
+  <div style="display:flex;gap:10px;margin-top:14px;padding-bottom:10px">
+    <button class="btn alt" id="cookPrev" style="flex:1">이전</button>
+    <button class="btn" id="cookNext" style="flex:1.5;background:#fff;color:var(--ink)">다음</button>
+  </div>
+</div>
+
+<div class="toast hidden" id="toast"></div>
+
+<script>
+(() => {
+'use strict';
+const KEY = 'cookMemo.v2';
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const won = n => (Number(n) || 0).toLocaleString('ko-KR') + '원';
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
+// 예시 데이터: 처음 한 번만 들어가고, 지우거나 고칠 수 있어요
+const SAMPLE = [{
+  id: 'sample-2', title: '계란볶음밥', servings: 1, url: '',
+  ings: [
+    {name:'밥', amount:'2', unit:'공기', seasoning:false, prep:'', wash:'', store:'소분해서 냉동'},
+    {name:'달걀', amount:'2', unit:'개', seasoning:false, prep:'풀어 두기', wash:'', store:'냉장'},
+    {name:'대파', amount:'0.5', unit:'대', seasoning:false, prep:'송송 썰기', wash:'', store:'키친타월로 싸서 냉장'},
+    {name:'간장', amount:'1', unit:'큰술', seasoning:true, prep:'', wash:'', store:''}
+  ],
+  steps: [
+    {text:'달걀을 풀어 팬에 살짝 익히고 꺼두기', min:1, start:'', end:''},
+    {text:'기름을 두르고 밥과 대파를 센 불에서 볶기', min:3, start:'', end:''},
+    {text:'달걀을 넣고 간장으로 간 맞추기', min:1, start:'', end:''}
+  ]
+}];
+
+let db = load();
+let view = 'home', curId = null, editing = null, tab = 'recipes';
+let cookIdx = 0, cookLeft = 0, cookTick = null, wake = null;
+
+function load(){
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return { recipes: SAMPLE, week: [], shop: { budget: 30000, items: [] } };
+}
+function save(){
+  try { localStorage.setItem(KEY, JSON.stringify(db)); }
+  catch (e) { toast('브라우저 저장 공간을 쓸 수 없어요. 저장이 안 될 수 있어요.'); }
+}
+function toast(msg){
+  const t = $('toast'); t.textContent = msg; t.classList.remove('hidden');
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.add('hidden'), 2200);
+}
+
+// ----- 화면 전환 -----
+function showView(){
+  if (view !== 'detail') { clearInterval(ytTimer); $('dPlayer').innerHTML = ''; $('dPlayer').classList.add('hidden'); }
+  $('vHome').classList.toggle('hidden', view !== 'home');
+  $('vDetail').classList.toggle('hidden', view !== 'detail');
+  $('vEdit').classList.toggle('hidden', view !== 'edit');
+  $('barAdd').classList.toggle('hidden', view !== 'home' || tab !== 'recipes');
+  window.scrollTo(0, 0);
+}
+function showTab(t){
+  tab = t;
+  const headings = {
+    recipes: ['오늘 뭐 해먹지', '좋아하는 요리 영상을 내 레시피로 모아두세요.'],
+    book: !$('monthView').classList.contains('hidden') ? ['한 달 식단', '날짜별로 요리를 골라보세요.'] : ['이번 주 식단', '모아둔 레시피로 일주일의 요리를 골라보세요.'],
+    shop: ['장보기 목록', '요리에 필요한 재료를 살펴보세요.'],
+    cart: ['장바구니', '필요한 재료와 예상 금액을 한눈에 확인하세요.']
+  };
+  [$('homeTitle').textContent, $('homeIntro').textContent] = headings[t];
+  document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  $('tabRecipes').classList.toggle('hidden', t !== 'recipes');
+  $('tabBook').classList.toggle('hidden', t !== 'book');
+  $('tabShop').classList.toggle('hidden', t !== 'shop' && t !== 'cart');
+  $('shopListView').classList.toggle('hidden', t !== 'shop');
+  $('shopCartView').classList.toggle('hidden', t !== 'cart');
+  renderAll();
+  showView();
+}
+
+// ----- 홈: 레시피 목록 -----
+function recipeThumb(r, small = false){
+  const id = ytId(r.url);
+  const portrait = /\/(?:shorts|reel|reels)\//i.test(r.url || '');
+  if (!r.url) return '';
+  return `<span class="recipe-thumb${small ? ' week-thumb' : ''}${portrait ? ' portrait' : ''}" aria-hidden="true">${r.url ? '미리보기 없음' : '영상 없음'}${id ? `<img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="" loading="lazy" onerror="this.remove()">` : ''}</span>`;
+}
+const recipeNameKey = name => String(name || '').replace(/\s+/g, '').toLocaleLowerCase();
+function renderList(){
+  const q = $('q').value.trim();
+  let items = db.recipes.filter(r => !q || r.title.includes(q) || r.ings.some(i => i.name.includes(q)));
+  // 집에 있는 재료: 양념을 뺀 재료 중 없는 것이 적은 순서로 추천
+  // shortcut: 이름이 서로 포함되면 같은 재료로 봄("파"는 "양파"에도 맞음), 잘못 맞는 일이 잦으면 정확히 일치로 바꾸기
+  const ingKey = name => recipeNameKey(name).replace('계란', '달걀');
+  const have = (db.pantry || '').split(/[,\s]+/).map(ingKey).filter(Boolean);
+  const missing = new Map();
+  if (have.length) {
+    items = items.filter(r => {
+      const main = r.ings.filter(i => !i.seasoning && i.name.trim());
+      const lack = main.filter(i => { const k = ingKey(i.name); return !have.some(h => k.includes(h) || h.includes(k)); });
+      missing.set(r.id, lack);
+      return lack.length < main.length;
+    }).sort((a, b) => missing.get(a.id).length - missing.get(b.id).length);
+  }
+  $('pantryChips').innerHTML = (db.pantry || '').split(/[,\s]+/).filter(Boolean).map(n => `<span class="tape">${esc(n)}</span>`).join('');
+  $('listHeading').textContent = have.length ? '집 재료로 만들 요리' : '저장한 레시피';
+  $('recipeCount').textContent = `${items.length}개`;
+  $('list').innerHTML = items.length ? items.map(r => `
+    <div class="card recipe-card${have.length && missing.get(r.id).length ? ' lack' : ''}" data-open="${r.id}">
+      ${recipeThumb(r)}
+      <div class="grow"><b class="recipe-name">${esc(r.title)}</b>
+      <div class="meta">${r.servings}인분 · 재료 ${r.ings.length}개 · 단계 ${r.steps.length}개${r.url ? ' · 영상 있음' : ''}</div>
+      ${have.length ? (missing.get(r.id).length ? `<div class="meta">없는 재료: ${esc(missing.get(r.id).map(i => i.name).join(', '))}</div><span class="tape no">${missing.get(r.id).length}개 부족</span>` : '<span class="tape">바로 가능!</span>') : ''}
+      ${db.recipes.some(other => other.id !== r.id && recipeNameKey(other.title) === recipeNameKey(r.title)) ? `<button class="btn alt small" data-compare="${esc(r.id)}" style="margin-top:8px">같은 요리 비교</button>` : ''}</div>
+    </div>`).join('')
+    : `<div class="empty meta">${have.length ? '그 재료가 들어가는 저장 레시피가 없어요.' : q ? '찾는 요리나 재료가 없어요.' : '아직 레시피가 없어요. 아래 버튼으로 추가해 보세요.'}</div>`;
+}
+
+// ----- 요리책: 이번 주 요리 -----
+function weekStart(){
+  const date = new Date(); date.setHours(0, 0, 0, 0); date.setDate(date.getDate() - (date.getDay() + 6) % 7); return date;
+}
+function ensureWeekRecommendations(){
+  const start = weekStart();
+  const key = `${start.getFullYear()}-${start.getMonth() + 1}-${start.getDate()}`;
+  if (db.weekAutoStart === key) return;
+  if (db.weekAutoStart) { db.weekHistory = db.weekHistory || {}; db.weekHistory[db.weekAutoStart] = [...db.week]; }
+  const selected = db.weekAutoStart ? [] : db.week.slice(0, 7).map(id => db.recipes.some(r => r.id === id) ? id : '');
+  const ingredients = r => new Set(r.ings.filter(i => !i.seasoning).map(i => recipeNameKey(i.name)).filter(Boolean));
+  const candidates = db.recipes.filter(r => !selected.includes(r.id));
+  while (selected.filter(Boolean).length < 7 && candidates.length) {
+    const selectedRecipes = db.recipes.filter(r => selected.includes(r.id));
+    for (let i = candidates.length - 1; i >= 0; i--) if (selectedRecipes.some(r => recipeNameKey(r.title) === recipeNameKey(candidates[i].title))) candidates.splice(i, 1);
+    if (!candidates.length) break;
+    const reference = selectedRecipes.length ? selectedRecipes : candidates;
+    candidates.sort((a, b) => {
+      const score = r => { const own = ingredients(r); return reference.filter(x => x.id !== r.id).reduce((n, x) => n + [...ingredients(x)].filter(name => own.has(name)).length, 0); };
+      return score(b) - score(a);
+    });
+    const next = candidates.shift().id, empty = selected.findIndex(id => !id);
+    if (empty >= 0) selected[empty] = next; else selected.push(next);
+  }
+  db.week = selected; db.weekAutoStart = key; save();
+}
+function addRecipeToWeek(id){
+  if (db.week.includes(id)) return true;
+  const empty = db.week.findIndex(x => !x);
+  if (empty >= 0) db.week[empty] = id;
+  else if (db.week.length < 7) db.week.push(id);
+  else return false;
+  return true;
+}
+function renderBook(){
+  ensureWeekRecommendations();
+  const list = db.recipes.filter(r => db.week.includes(r.id));
+  const start = weekStart(), end = new Date(start); end.setDate(end.getDate() + 6);
+  $('weekHeading').textContent = `이번 주 추천 (${start.getMonth() + 1}/${start.getDate()}~${end.getMonth() + 1}/${end.getDate()})`;
+  $('weekPlan').innerHTML = ['월','화','수','목','금','토','일'].map((day, index) => {
+    const date = new Date(start); date.setDate(date.getDate() + index);
+    const chosen = db.week[index] || '';
+    return `<div class="row"><span class="meta" style="width:70px;flex:none">${day} ${date.getMonth() + 1}/${date.getDate()}</span><select data-week-day="${index}" aria-label="${day}요일 요리"><option value="">요리 선택</option>${db.recipes.map(r => `<option value="${esc(r.id)}" ${r.id === chosen ? 'selected' : ''}>${esc(r.title)} · ${r.steps.length}단계${r.url ? ' · 영상' : ''}</option>`).join('')}</select></div>`;
+  }).join('');
+  const todayIdx = (new Date().getDay() + 6) % 7;
+  $('weekStrip').innerHTML = `<tr>${['월','화','수','목','금','토','일'].map(d => `<th scope="col">${d}</th>`).join('')}</tr><tr>${[0,1,2,3,4,5,6].map(i => {
+    const r = db.recipes.find(x => x.id === db.week[i]);
+    return `<td class="${i === todayIdx ? 'today' : ''}${r ? '' : ' empty'}" ${r ? `data-open="${esc(r.id)}"` : 'data-tab="book"'}>${r ? esc(r.title) : '–'}</td>`;
+  }).join('')}</tr>`;
+  $('weekList').innerHTML = db.recipes.map(r => {
+    const on = db.week.includes(r.id);
+    return `<div class="row"><button class="check ${on ? 'on' : ''}" data-week="${esc(r.id)}" aria-pressed="${on}" aria-label="${esc(r.title)} 이번 주 선택"></button>${recipeThumb(r, true)}<span class="grow">${esc(r.title)}</span></div>`;
+  }).join('') || '<div class="meta">레시피를 먼저 추가하세요.</div>';
+
+  // 재료 이름이 같으면 한 줄로 묶어서 어느 요리에 쓰는지 보여준다
+  const map = {};
+  list.forEach(r => r.ings.forEach(i => {
+    const key = i.name.trim();
+    if (!key) return;
+    (map[key] = map[key] || { name: key, seasoning: i.seasoning, uses: [] }).uses.push(`${r.title} ${i.amount}${i.unit}`);
+    if (i.seasoning) map[key].seasoning = true;
+  }));
+  const names = Object.values(map);
+  $('weekIngs').innerHTML = names.length ? names.map(m => `
+    <div class="row" style="align-items:flex-start">
+      <div class="grow"><b>${esc(m.name)}</b>${m.seasoning ? ' <span class="meta">(조미료)</span>' : ''}
+      <div class="meta">${m.uses.map(esc).join(', ')}</div></div>
+    </div>`).join('') : '<div class="meta">요리를 고르면 재료가 나와요.</div>';
+  if (!$('monthView').classList.contains('hidden')) renderMonth();
+}
+
+function renderMonth(){
+  const now = new Date(), key = `${now.getFullYear()}-${now.getMonth() + 1}`;
+  const days = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+  db.monthPlans = db.monthPlans || {};
+  $('monthHeading').textContent = `${now.getFullYear()}년 ${now.getMonth() + 1}월 식단`;
+  if (!db.recipes.length) { $('monthPlan').innerHTML = '<div class="meta">레시피를 먼저 추가해 주세요.</div>'; return; }
+  if (!db.monthPlans[key]) {
+    db.monthPlans[key] = Array.from({length: days}, (_, i) => db.recipes.length ? db.recipes[i % db.recipes.length].id : '');
+    save();
+  }
+  $('monthPlan').innerHTML = db.monthPlans[key].map((id, i) => `<div class="row"><span class="meta" style="width:65px;flex:none">${now.getMonth() + 1}/${i + 1} ${['일','월','화','수','목','금','토'][new Date(now.getFullYear(), now.getMonth(), i + 1).getDay()]}</span><select data-month-day="${i}" aria-label="${i + 1}일 요리"><option value="">요리 선택</option>${db.recipes.map(r => `<option value="${esc(r.id)}" ${r.id === id ? 'selected' : ''}>${esc(r.title)}</option>`).join('')}</select></div>`).join('');
+}
+
+// ----- 장보기 -----
+function shopItemsFromWeek(ids = db.week){
+  const seen = new Set(db.shop.items.map(i => i.name));
+  db.recipes.filter(r => ids.includes(r.id)).forEach(r => r.ings.forEach(i => {
+    if (!i.name || seen.has(i.name)) return;
+    seen.add(i.name);
+    db.shop.items.push({ name: i.name, checked: !i.seasoning, price: '', seasoning: i.seasoning });
+  }));
+}
+function renderShop(){
+  $('budget').value = db.shop.budget || '';
+  const cart = db.shop.items.filter(it => it.inCart);
+  $('cartNav').textContent = `장바구니${cart.length ? ` (${cart.length})` : ''}`;
+  const needs = weekNeeds();
+  $('shopList').innerHTML = db.shop.items.length ? db.shop.items.map((it, k) => `
+    <div class="row shop-row">
+      <button class="check ${it.checked ? 'on' : ''}" data-check="${k}" aria-pressed="${it.checked}" aria-label="${esc(it.name)} 살 것"></button>
+      <div class="grow">
+        <b ${it.seasoning ? 'style="color:var(--muted)"' : ''}>${esc(it.name)}</b>${it.seasoning ? ' <span class="meta">조미료</span>' : ''}
+        <div class="meta">${esc(needText(needs[it.name]))}</div>
+        <div class="meta">${priceLabel(it.name)}</div>
+        <div class="shop-inputs">
+          ${needs[it.name]?.totals.some(t => t.unit === '개') ? `<input data-grams="${esc(it.name)}" type="number" min="0" inputmode="numeric" value="${db.shop.unitGrams?.[it.name] || ''}" placeholder="1개 g" aria-label="${esc(it.name)} 1개 무게(g)">` : ''}
+          <input data-price="${k}" type="number" min="0" inputmode="numeric" value="${esc(it.price)}" placeholder="가격(원)" aria-label="${esc(it.name)} 가격">
+          <a class="meta" href="https://www.coupang.com/np/search?q=${encodeURIComponent(it.name)}" target="_blank" rel="noopener">쿠팡에서 보기</a>
+        </div>
+      </div>
+      <button class="small-x" data-del="${k}" aria-label="지우기">×</button>
+    </div>`).join('') : '<div class="meta">장보기 목록이 비어 있어요. 요리책에서 재료를 담거나 직접 추가하세요.</div>';
+  $('cartList').innerHTML = cart.length ? db.shop.items.map((it, k) => it.inCart ? `
+    <div class="row" style="align-items:flex-start"><div class="grow"><b>${esc(it.name)}</b><div><a class="meta" href="https://www.coupang.com/np/search?q=${encodeURIComponent(it.name)}" target="_blank" rel="noopener">쿠팡에서 보기</a></div>
+      <div class="row" style="border:0;padding:8px 0 0"><button class="pill" data-cart-minus="${k}" aria-label="${esc(it.name)} 수량 줄이기">−</button><span>${it.cartQty || 1}</span><button class="pill" data-cart-plus="${k}" aria-label="${esc(it.name)} 수량 늘리기">+</button></div></div>
+      <input data-cart-price="${k}" type="number" min="0" value="${esc(it.price)}" placeholder="개당 가격" aria-label="${esc(it.name)} 개당 가격" style="width:100px;text-align:right">
+      <button class="small-x" data-cart-remove="${k}" aria-label="${esc(it.name)} 장바구니에서 빼기">×</button></div>` : '').join('') : '<div class="meta">장바구니가 비어 있어요. 장보기 목록에서 재료를 담아 주세요.</div>';
+  updateCartTotals();
+  renderEstimate(needs);
+  if (tab === 'shop' || tab === 'cart') refreshReferencePrices();
+}
+
+// ----- 이번 주 식단 기준 필요량과 예상 금액 -----
+// 양을 확실히 알 수 있을 때만 합친다. 단위가 섞이거나 양이 적히지 않은 재료는 추측하지 않는다.
+const UNIT_GRAMS = { g: 1, kg: 1000 };
+function parseAmount(text){
+  const s = String(text ?? '').trim();
+  if (!s) return null;
+  if (s === '반') return 0.5;
+  const mixed = s.match(/^(\d+)\s+(\d+)\/(\d+)$/), frac = s.match(/^(\d+)\/(\d+)$/);
+  const n = mixed ? Number(mixed[1]) + Number(mixed[2]) / Number(mixed[3]) : frac ? Number(frac[1]) / Number(frac[2]) : Number(s);
+  return Number.isFinite(n) && n > 0 ? n : null;
+}
+function weekNeeds(){
+  const uses = {};
+  db.recipes.filter(r => db.week.includes(r.id)).forEach(r => r.ings.forEach(i => {
+    const name = String(i.name || '').trim();
+    if (!name) return;
+    (uses[name] = uses[name] || []).push({ amount: parseAmount(i.amount), unit: String(i.unit || '').trim(), text: `${r.title} ${i.amount || ''}${i.unit || ''}`.trim() });
+  }));
+  const needs = {};
+  for (const [name, list] of Object.entries(uses)) {
+    const totals = {}, unknown = [];
+    list.forEach(u => {
+      if (u.amount == null) { unknown.push(u.text); return; }
+      totals[u.unit] = (totals[u.unit] || 0) + u.amount;
+    });
+    needs[name] = { totals: Object.entries(totals).map(([unit, amount]) => ({ unit, amount })), unknown };
+  }
+  return needs;
+}
+const fmtNum = n => (Math.round(n * 100) / 100).toLocaleString('ko-KR');
+function needText(need){
+  if (!need) return '이번 주 식단에 넣으면 필요한 양을 계산해요.';
+  const parts = need.totals.map(t => `${fmtNum(t.amount)}${t.unit}`);
+  if (need.unknown.length) parts.push(`양 확인 필요(${need.unknown.join(', ')})`);
+  return `필요량 ${parts.join(' + ') || '확인 필요'}`;
+}
+// 무게로 환산할 수 있을 때만 g을 구한다. 개당 무게는 사용자가 직접 입력한 값만 쓴다.
+function gramsOf(name, need){
+  if (!need || need.unknown.length || need.totals.length !== 1) return null;
+  const { unit, amount } = need.totals[0];
+  if (UNIT_GRAMS[unit]) return amount * UNIT_GRAMS[unit];
+  const perPiece = db.shop.unitGrams?.[name];
+  return unit === '개' && perPiece > 0 ? amount * perPiece : null;
+}
+function costRange(name, need){
+  const p = db.shop.referencePrices?.[name]?.data;
+  if (!p || !need) return null;
+  // 조사 단위가 무게가 아니면(예: 포기) 레시피 단위가 같을 때만 계산한다
+  const same = !need.unknown.length && need.totals.length === 1 && need.totals[0].unit === p.unit;
+  const count = p.unit === '100g' ? gramsOf(name, need) / 100 : same ? need.totals[0].amount : null;
+  if (count == null || !(count > 0)) return null;
+  return { min: count * p.min, max: count * p.max };
+}
+function renderEstimate(needs = weekNeeds()){
+  const checked = db.shop.items.filter(it => it.checked);
+  let min = 0, max = 0, known = 0;
+  const unknownItems = [];
+  checked.forEach(it => {
+    const c = costRange(it.name, needs[it.name]);
+    if (c) { min += c.min; max += c.max; known++; } else unknownItems.push(it.name);
+  });
+  const budget = Number(db.shop.budget) || 0;
+  let verdict = budget ? '' : '예산을 입력하면 비교해요.', color = 'inherit';
+  if (known && budget) {
+    if (min > budget) { verdict = `예산 ${won(budget)}보다 최소 ${won(Math.round(min - budget))} 넘어요.`; color = 'var(--hot)'; }
+    else if (max > budget) { verdict = `예산을 넘을 수도 있어요. 최대 ${won(Math.round(max - budget))} 넘을 수 있어요.`; color = 'var(--hot)'; }
+    else verdict = `예산 ${won(budget)} 안에 들어요. 남는 금액은 ${won(Math.round(budget - max))}~${won(Math.round(budget - min))}이에요.`;
+  }
+  $('estimate').innerHTML = !checked.length
+    ? '<div class="h2">예상 금액</div><div class="meta">살 재료를 체크하면 예상 금액을 계산해요.</div>'
+    : `<div class="h2">예상 금액</div>
+      <div class="meta">이번 주 식단의 양과 공공 소매 조사 가격으로 계산한 참고값이에요. 포장 단위 구매비, 배송비, 쿠팡 실제 가격과 다를 수 있어요.</div>
+      ${known ? `<div class="estimate-sum">${won(Math.round(min))} ~ ${won(Math.round(max))}</div>` : '<div class="meta" style="margin-top:8px;color:var(--ink)">아직 계산할 수 있는 재료가 없어요. g·kg으로 적힌 재료나 1개 무게를 넣은 재료부터 계산돼요.</div>'}
+      ${verdict ? `<div class="meta" style="color:${color};margin-top:4px">${esc(verdict)}</div>` : ''}
+      ${unknownItems.length ? `<div class="meta" style="margin-top:6px">계산 안 된 재료 ${unknownItems.length}개는 위 금액에 빠져 있어요: ${unknownItems.map(esc).join(', ')}</div>` : ''}`;
+}
+// shortcut: 인터넷에 올린 화면에는 서버가 없어 영상 분석·가격 조회를 끈다, 서버를 공개하면 이 줄을 지운다
+const hosted = !/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+const priceLoading = new Set();
+function priceLabel(name){
+  const p = db.shop.referencePrices?.[name];
+  if (p?.data) return `${esc(p.data.date.slice(0,4))}.${esc(p.data.date.slice(4,6))}.${esc(p.data.date.slice(6,8))} 조사 · ${esc(p.data.unit === '100g' ? '100g' : '1' + p.data.unit)}당 ${won(Math.round(p.data.min))}~${won(Math.round(p.data.max))}`;
+  return hosted ? '참고 가격은 아직 준비 중이에요' : esc(p?.error || '참고 가격 확인 중');
+}
+function refreshReferencePrices(){
+  if (hosted) return;
+  db.shop.referencePrices = db.shop.referencePrices || {};
+  for (const it of db.shop.items) {
+    const name = it.name, cached = db.shop.referencePrices[name];
+    if (priceLoading.has(name) || (cached && Date.now() - cached.checkedAt < (cached.data ? 86400000 : 300000))) continue;
+    priceLoading.add(name);
+    fetch('/api/ingredient-price', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({name})})
+      .then(async r => { const data = await r.json(); if (!r.ok) throw new Error(data.error === '없는 주소예요' ? '앱 서버를 다시 실행하면 가격이 표시돼요.' : (data.error || '가격을 확인하지 못했어요.')); db.shop.referencePrices[name] = {data, checkedAt:Date.now()}; })
+      .catch(e => { db.shop.referencePrices[name] = {error:e.message || '가격을 확인하지 못했어요.', checkedAt:Date.now()}; })
+      .finally(() => { priceLoading.delete(name); save(); if (tab === 'shop' || tab === 'cart') renderShop(); });
+  }
+}
+function updateCartTotals(){
+  const cart = db.shop.items.filter(it => it.inCart);
+  const missing = cart.filter(it => it.price === '' || it.price == null).length;
+  const total = cart.reduce((s, it) => s + (Number(it.price) || 0) * (it.cartQty || 1), 0);
+  const budget = Number(db.shop.budget) || 0;
+  $('total').textContent = missing ? `${won(total)} + 가격 미입력 ${missing}개` : won(total);
+  $('left').textContent = missing ? '가격을 다 넣으면 계산돼요' : budget ? (total <= budget ? won(budget - total) + ' 남아요' : won(total - budget) + ' 넘어요') : '예산을 입력하세요';
+  $('left').style.color = !missing && budget && total > budget ? 'var(--hot)' : 'inherit';
+}
+
+function renderAll(){
+  renderList(); renderBook(); renderShop();
+}
+
+// ----- 상세 -----
+function openDetail(id){
+  const r = db.recipes.find(x => x.id === id); if (!r) return;
+  curId = id; view = 'detail';
+  $('comparePanel').classList.add('hidden');
+  $('vDetail').classList.remove('comparing'); $('detailContents').classList.remove('hidden');
+  $('dVideo').parentElement.classList.toggle('hidden', !r.url); $('dCompare').classList.remove('hidden');
+  $('dTitle').textContent = r.title;
+  $('dMeta').textContent = `${r.servings}인분 · 단계 ${r.steps.length}개`;
+  $('dAnalysis').textContent = r.analysisNotes?.length ? `영상 분석 참고: ${r.analysisNotes.join(' ')}` : '';
+  $('dAnalysis').classList.toggle('hidden', !r.analysisNotes?.length);
+  $('dVideo').textContent = r.url ? '영상 열기 (새 탭)' : '영상 링크 없음';
+  $('dVideo').href = r.url || '#';
+  $('dVideo').style.pointerEvents = r.url ? 'auto' : 'none';
+  setPlayer($('dPlayer'), r, null, false);
+  $('dIngs').innerHTML = r.ings.map(i => `
+    <div class="row" style="align-items:flex-start"><div class="grow">
+      <b>${esc(i.name)}</b> <span class="meta">${esc(i.amount)}${esc(i.unit)}${i.seasoning ? ' · 조미료' : ''}</span>
+      ${i.prep ? `<div class="meta">손질: ${esc(i.prep)}</div>` : ''}
+      ${i.wash ? `<div class="meta">세척: ${esc(i.wash)}</div>` : ''}
+      ${i.store ? `<div class="meta">보관: ${esc(i.store)}</div>` : ''}
+    </div></div>`).join('') || '<div class="meta">재료가 없어요.</div>';
+  $('dSteps').innerHTML = r.steps.map((s, k) => `
+    <div class="row" style="align-items:flex-start"><span class="meta" style="width:24px">${k + 1}</span><div class="grow">${esc(s.text)}
+      ${s.min ? `<div class="meta">약 ${s.min}분</div><div class="tbar" style="width:${Math.min(100, s.min / Math.max(...r.steps.map(x => Number(x.min) || 0)) * 100)}%"></div>` : ''}
+      ${s.start !== '' && s.start != null ? `<div class="meta">영상 ${esc(s.start)}초 ~ ${esc(s.end)}초</div>` : ''}
+      ${r.url ? `${r.segs && r.segs[k] && r.segs[k].start != null ? `<div class="meta">자막 기준 구간 ${fmt(r.segs[k].start)} ~ ${r.segs[k].end != null ? fmt(r.segs[k].end) : '끝'}</div>` : ''}<button class="btn alt small" data-seg="${k}" style="margin-top:6px">구간 재생</button>` : ''}
+    </div></div>`).join('') || '<div class="meta">단계가 없어요.</div>';
+  view = 'detail'; showView();
+}
+
+let compareMode = 'ingredients', compareExpanded = false;
+function renderComparison(){
+  const current = db.recipes.find(r => r.id === curId);
+  const other = db.recipes.find(r => r.id === $('compareSelect').value);
+  if (!current || !other) { $('compareResult').innerHTML = ''; return; }
+  const limit = compareMode === 'ingredients' ? 5 : 3;
+  const items = r => compareMode === 'ingredients' ? r.ings : r.steps;
+  const column = (r, label) => `<div class="compare-column"><div class="compare-head"><div class="grow"><div class="meta">${label}</div><b>${esc(r.title)}</b></div></div>
+    <ol>${items(r).slice(0, compareExpanded ? undefined : limit).map(i => `<li>${compareMode === 'ingredients' ? `${esc(i.name)} ${esc(i.amount)}${esc(i.unit)}` : esc(i.text)}</li>`).join('')}</ol></div>`;
+  $('compareResult').innerHTML = column(current, '현재 레시피') + column(other, '비교 레시피');
+  $('compareMore').classList.toggle('hidden', Math.max(items(current).length, items(other).length) <= limit);
+  $('compareMore').textContent = compareExpanded ? '간단히 보기' : '전체 보기';
+  for (const [id, mode] of [['compareIngredients', 'ingredients'], ['compareSteps', 'steps']]) {
+    $(id).classList.toggle('on', compareMode === mode); $(id).setAttribute('aria-pressed', String(compareMode === mode));
+  }
+}
+
+// ----- 편집 -----
+function ingRow(i = {name:'', amount:'', unit:'', seasoning:false, prep:'', wash:'', store:''}){
+  const d = document.createElement('div'); d.className = 'ing-row';
+  d.innerHTML = `
+    <div class="r1"><input placeholder="재료" aria-label="재료 이름" value="${esc(i.name)}" data-k="name"><input placeholder="양" aria-label="양" value="${esc(i.amount)}" data-k="amount"><input placeholder="단위" aria-label="단위" value="${esc(i.unit)}" data-k="unit"><button class="small-x" aria-label="재료 지우기">×</button></div>
+    <div class="row" style="padding:6px 0;border:0"><label class="meta"><input type="checkbox" data-k="seasoning" ${i.seasoning ? 'checked' : ''} style="width:auto"> 조미료</label></div>
+    <input placeholder="손질법 (예: 어슷하게 썰기)" value="${esc(i.prep)}" data-k="prep" style="margin-top:4px">
+    <input placeholder="세척법 (예: 흐르는 물에 헹구기)" value="${esc(i.wash)}" data-k="wash" style="margin-top:6px">
+    <input placeholder="보관법 (예: 냉장 2주, 남으면 냉동)" value="${esc(i.store)}" data-k="store" style="margin-top:6px">`;
+  d.querySelector('.small-x').onclick = () => d.remove();
+  $('fIngs').appendChild(d);
+}
+function stepRow(s = {text:'', min:'', start:'', end:''}){
+  const d = document.createElement('div'); d.className = 'step-row';
+  d.innerHTML = `
+    <textarea rows="2" placeholder="이 단계에서 할 일" data-k="text">${esc(s.text)}</textarea>
+    <div class="r1" style="display:flex;gap:6px;margin-top:6px">
+      <input type="number" min="0" step="0.5" inputmode="decimal" placeholder="분" aria-label="걸리는 시간(분)" value="${esc(s.min)}" data-k="min">
+      <input type="number" min="0" inputmode="numeric" placeholder="시작 초" aria-label="영상 시작(초)" value="${esc(s.start)}" data-k="start">
+      <input type="number" min="0" inputmode="numeric" placeholder="끝 초" aria-label="영상 끝(초)" value="${esc(s.end)}" data-k="end">
+      <button class="small-x" aria-label="단계 지우기">×</button>
+    </div>`;
+  d.querySelector('.small-x').onclick = () => d.remove();
+  $('fSteps').appendChild(d);
+}
+function openEdit(id){
+  editing = id ? db.recipes.find(x => x.id === id) : null;
+  $('editHead').textContent = editing ? '레시피 고치기' : '레시피 추가';
+  $('fTitle').value = editing?.title || '';
+  $('fServ').value = editing?.servings || 2;
+  $('fUrl').value = editing?.url || '';
+  $('fAnalysisNotes').value = JSON.stringify(editing?.analysisNotes || []);
+  $('fAnalysisStatus').textContent = '공개 영상을 분석해 초안을 만들어요. 결과를 확인한 뒤 저장하세요.';
+  $('fIngs').innerHTML = ''; $('fSteps').innerHTML = '';
+  $('fSubs').value = (editing?.subs || []).map(x => fmt(x.t) + ' ' + x.text).join('\n');
+  (editing?.ings?.length ? editing.ings : [{}]).forEach(i => ingRow(i));
+  (editing?.steps?.length ? editing.steps : [{}]).forEach(s => stepRow(s));
+  view = 'edit'; showView();
+}
+function readEdit(){
+  const ings = [...$('fIngs').children].map(row => {
+    const g = k => row.querySelector(`[data-k="${k}"]`);
+    return { name: g('name').value.trim(), amount: g('amount').value.trim(), unit: g('unit').value.trim(),
+      seasoning: g('seasoning').checked, prep: g('prep').value.trim(), wash: g('wash').value.trim(), store: g('store').value.trim() };
+  }).filter(i => i.name);
+  const steps = [...$('fSteps').children].map(row => {
+    const g = k => row.querySelector(`[data-k="${k}"]`);
+    return { text: g('text').value.trim(), min: g('min').value === '' ? '' : Number(g('min').value),
+      start: g('start').value === '' ? '' : Number(g('start').value), end: g('end').value === '' ? '' : Number(g('end').value) };
+  }).filter(s => s.text);
+  let analysisNotes = [];
+  try { analysisNotes = JSON.parse($('fAnalysisNotes').value || '[]'); } catch (e) {}
+  return { title: $('fTitle').value.trim(), servings: Math.max(1, Number($('fServ').value) || 1), url: $('fUrl').value.trim(), ings, steps, analysisNotes };
+}
+
+// ----- 요리 모드 -----
+// 유튜브 링크면 영상 구간을 바로 재생한다. 인스타·틱톡은 앱에서 재생할 수 없어서 원본 링크만 보여준다.
+// 주의: 유튜브 end 값은 대체로 그 초에서 멈추지만 정확하지 않을 수 있다.
+// 유튜브 공식 플레이어 API로 재생해서 끝 초에 직접 멈춘다 (iframe 주소의 end 값은 무시되는 경우가 있어서)
+let ytApi = null, ytPlayer = null, ytTimer = null;
+function loadYT(cb){
+  if (window.YT && window.YT.Player) return cb();
+  if (ytApi) return ytApi.push(cb);
+  ytApi = [cb];
+  window.onYouTubeIframeAPIReady = () => { const list = ytApi; ytApi = null; list.forEach(f => f()); };
+  const s = document.createElement('script');
+  s.src = 'https://www.youtube.com/iframe_api';
+  s.onerror = () => { ytApi = null; toast('영상 플레이어를 불러오지 못했어요. 인터넷 연결을 확인하세요.'); };
+  document.head.appendChild(s);
+}
+function ytId(u){
+  const m = String(u || '').match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/|embed\/))([\w-]{11})/);
+  return m ? m[1] : '';
+}
+// 단계 시간을 직접 적지 않았으면 영상 길이를 단계 수로 나눠서 자동으로 구간을 잡는다 (대략적인 구간이에요)
+function setPlayer(el, r, s, auto, idx){
+  if (!r.url) { el.innerHTML = ''; el.classList.add('hidden'); return; }
+  const id = ytId(r.url);
+  el.classList.remove('hidden');
+  if (!id) { el.innerHTML = `<a class="btn alt small" href="${esc(r.url)}" target="_blank" rel="noopener">원본 영상 열기 (앱에서는 구간 재생이 안 돼요)</a>`; return; }
+  const manual = s && s.start !== '' && s.start != null && s.end !== '' && s.end != null;
+  const n = r.steps.length || 1;
+  const k = Number(idx) || 0;
+  clearInterval(ytTimer); ytPlayer = null;
+  // 쇼츠는 세로 9:16, 일반 영상은 가로 16:9로 맞추고 가운데에 놓는다
+  const vertical = /\/shorts\//.test(r.url);
+  const box = vertical ? 'width:min(100%,320px);aspect-ratio:9/16' : 'width:100%;aspect-ratio:16/9';
+  el.innerHTML = `<div style="display:flex;justify-content:center"><div style="position:relative;${box};border-radius:14px;overflow:hidden;background:#000"><div data-yt style="position:absolute;inset:0"></div></div></div>`;
+  const target = el.querySelector('[data-yt]');
+  loadYT(() => {
+    if (!target.isConnected) return;
+    ytPlayer = new YT.Player(target, {
+      width: '100%', height: '100%', videoId: id,
+      playerVars: { autoplay: auto ? 1 : 0, rel: 0, playsinline: 1 },
+      events: { onReady: e => {
+        const p = e.target;
+        if (!el.contains(p.getIframe())) return;
+        const dur = p.getDuration ? p.getDuration() : 0;
+        // 우선순위: 직접 적은 초 > 자막으로 맞춘 구간 > 길이를 단계 수로 나눈 구간
+        const seg = r.segs && r.segs[k];
+        const hasSub = seg && seg.start != null;
+        const start = manual ? Number(s.start) : hasSub ? seg.start : (dur ? Math.floor(k * dur / n) : 0);
+        const end = manual ? Number(s.end) : hasSub ? (seg.end != null ? seg.end : (dur || '')) : (dur ? Math.floor((k + 1) * dur / n) : '');
+        p.seekTo(start, true);
+        if (auto) p.playVideo();
+        if (end !== '') {
+          clearInterval(ytTimer);
+          ytTimer = setInterval(() => {
+            if (p.getCurrentTime() >= end) { p.pauseVideo(); p.seekTo(start, true); clearInterval(ytTimer); }
+          }, 200);
+        }
+      } }
+    });
+  });
+}
+// 자막 줄("0:05 내용" 또는 "1:02:03 내용")을 읽는다
+function parseSubs(text){
+  return String(text || '').split('\n').map(l => {
+    const m = l.match(/^\s*(?:(\d{1,2}):)?(\d{1,2}):(\d{2})\s+(.+)$/);
+    if (!m) return null;
+    return { t: (Number(m[1]) || 0) * 3600 + Number(m[2]) * 60 + Number(m[3]), text: m[4].trim() };
+  }).filter(Boolean).sort((a, b) => a.t - b.t);
+}
+// 단계 글과 자막 줄이 얼마나 겹치는지 two-letter 조각으로 비교한다 (한글 조사 차이에 덜 민감하다)
+function pieces(s){
+  const k = String(s || '').replace(/[^가-힣a-zA-Z0-9]/g, '');
+  const out = new Set();
+  for (let i = 0; i < k.length - 1; i++) out.add(k.slice(i, i + 2));
+  return out;
+}
+// 각 단계를 자막 줄과 맞춰서 시작·끝 초를 정한다. 못 찾은 단계는 null (나중에 길이 나누기로 대신함)
+function matchSegs(steps, subs){
+  if (!subs || !subs.length || !steps.length) return null;
+  const starts = [];
+  let from = 0;
+  steps.forEach(st => {
+    const g = pieces(st.text);
+    let best = -1, bestScore = 0;
+    for (let j = from; j < subs.length; j++) {
+      const sb = pieces(subs[j].text);
+      let hit = 0;
+      g.forEach(x => { if (sb.has(x)) hit++; });
+      const score = g.size ? hit / g.size : 0;
+      if (score > bestScore) { bestScore = score; best = j; }
+    }
+    if (best >= 0 && bestScore >= 0.15) { starts.push(subs[best].t); from = best; }
+    else starts.push(null);
+  });
+  return starts.map((st, i) => {
+    if (st == null) return { start: null, end: null };
+    const nxt = starts.slice(i + 1).find(x => x != null);
+    return { start: st, end: nxt != null ? nxt : null };
+  });
+}
+const fmt = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+function stopTimer(){ clearInterval(cookTick); cookTick = null; $('cookStart').textContent = '시작'; }
+function cookShow(i){
+  const r = db.recipes.find(x => x.id === curId); if (!r) return;
+  stopTimer();
+  cookIdx = i; const s = r.steps[i];
+  cookLeft = Math.round((s.min || 0) * 60);
+  $('cookTitle').textContent = r.title;
+  $('cookN').textContent = `${i + 1} / ${r.steps.length}`;
+  $('cookText').textContent = s.text;
+  $('cookIngs').textContent = r.ings.filter(x => !x.seasoning).map(x => `${x.name} ${x.amount}${x.unit}`).join(', ');
+  setPlayer($('cookPlayer'), r, s, true, i);
+  $('cookTimer').classList.toggle('hidden', !s.min);
+  $('cookTime').textContent = fmt(cookLeft);
+  $('cookPrev').disabled = i === 0;
+  $('cookNext').textContent = i === r.steps.length - 1 ? '요리 끝' : '다음';
+}
+function openCook(){
+  const r = db.recipes.find(x => x.id === curId); if (!r || !r.steps.length) return toast('단계가 없어요.');
+  clearInterval(ytTimer); $('dPlayer').innerHTML = ''; $('dPlayer').classList.add('hidden');
+  $('vCook').classList.remove('hidden'); cookShow(0);
+  try { if ('wakeLock' in navigator) navigator.wakeLock.request('screen').then(l => wake = l).catch(() => {}); } catch (e) {}
+}
+function closeCook(){
+  stopTimer(); clearInterval(ytTimer); ytPlayer = null; $('cookPlayer').innerHTML = ''; $('vCook').classList.add('hidden');
+  const r = db.recipes.find(x => x.id === curId); if (r) setPlayer($('dPlayer'), r, null, false);
+  try { wake && wake.release(); } catch (e) {} wake = null;
+}
+document.addEventListener('visibilitychange', () => {
+  if (!$('vCook').classList.contains('hidden') && document.visibilityState === 'visible' && 'wakeLock' in navigator) navigator.wakeLock.request('screen').then(l => wake = l).catch(() => {});
+});
+
+// ----- 이벤트 -----
+document.addEventListener('click', e => {
+  const t = e.target;
+  const compare = t.closest('[data-compare]');
+  if (compare) { openDetail(compare.dataset.compare); return $('dCompare').click(); }
+  const open = t.closest('[data-open]');
+  if (open) return openDetail(open.dataset.open);
+  if (t.closest('[data-tab]')) return showTab(t.closest('[data-tab]').dataset.tab);
+  const sg = t.closest('[data-seg]');
+  if (sg) {
+    const r = db.recipes.find(x => x.id === curId);
+    setPlayer($('dPlayer'), r, r.steps[sg.dataset.seg], true, sg.dataset.seg);
+    return $('dPlayer').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  const wk = t.closest('[data-week]');
+  if (wk) {
+    const id = wk.dataset.week;
+    if (db.week.includes(id)) db.week = db.week.map(x => x === id ? '' : x);
+    else if (!addRecipeToWeek(id)) return toast('이번 주에는 최대 7개까지 담을 수 있어요.');
+    save(); return renderBook();
+  }
+  const ck = t.closest('[data-check]');
+  if (ck) { const it = db.shop.items[ck.dataset.check]; it.checked = !it.checked; save(); return renderShop(); }
+  const cartRemove = t.closest('[data-cart-remove]');
+  if (cartRemove) { db.shop.items[cartRemove.dataset.cartRemove].inCart = false; save(); return renderShop(); }
+  const cartPlus = t.closest('[data-cart-plus]');
+  if (cartPlus) { const it = db.shop.items[cartPlus.dataset.cartPlus]; it.cartQty = (it.cartQty || 1) + 1; save(); return renderShop(); }
+  const cartMinus = t.closest('[data-cart-minus]');
+  if (cartMinus) { const it = db.shop.items[cartMinus.dataset.cartMinus]; it.cartQty = Math.max(1, (it.cartQty || 1) - 1); save(); return renderShop(); }
+  const dl = t.closest('[data-del]');
+  if (dl) { db.shop.items.splice(dl.dataset.del, 1); save(); return renderShop(); }
+});
+$('q').oninput = renderList;
+$('pantry').value = db.pantry || '';
+$('pantry').oninput = e => { db.pantry = e.target.value; save(); renderList(); };
+$('btnNew').onclick = () => openEdit(null);
+$('backHome').onclick = () => { view = 'home'; showTab(tab); };
+$('dEdit').onclick = () => openEdit(curId);
+$('dCook').onclick = openCook;
+$('dCompare').onclick = () => {
+  const current = db.recipes.find(r => r.id === curId);
+  const others = db.recipes.filter(r => r.id !== curId);
+  if (!others.length) return toast('비교할 레시피를 먼저 저장해 주세요.');
+  others.sort((a, b) => Number(recipeNameKey(b.title) === recipeNameKey(current.title)) - Number(recipeNameKey(a.title) === recipeNameKey(current.title)));
+  $('compareSelect').innerHTML = others.map((r, i) => `<option value="${esc(r.id)}">${esc(r.title)} — 레시피 ${i + 1}${r.url ? ' (영상 있음)' : ''}</option>`).join('');
+  compareMode = 'ingredients'; compareExpanded = false;
+  $('vDetail').classList.add('comparing'); $('detailContents').classList.add('hidden'); $('dCompare').classList.add('hidden');
+  $('comparePanel').classList.remove('hidden');
+  renderComparison();
+  $('dPlayer').scrollIntoView({ behavior: 'smooth', block: 'start' });
+};
+$('compareSelect').onchange = () => { compareExpanded = false; renderComparison(); };
+$('compareClose').onclick = () => { $('comparePanel').classList.add('hidden'); $('vDetail').classList.remove('comparing'); $('detailContents').classList.remove('hidden'); $('dCompare').classList.remove('hidden'); };
+$('compareIngredients').onclick = () => { compareMode = 'ingredients'; compareExpanded = false; renderComparison(); };
+$('compareSteps').onclick = () => { compareMode = 'steps'; compareExpanded = false; renderComparison(); };
+$('compareMore').onclick = () => { compareExpanded = !compareExpanded; renderComparison(); if (!compareExpanded) $('comparePanel').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+$('dToWeek').onclick = () => { if (!addRecipeToWeek(curId)) return toast('이번 주에는 최대 7개까지 담을 수 있어요.'); save(); toast('이번 주 요리에 넣었어요.'); };
+$('dToShop').onclick = () => {
+  const r = db.recipes.find(x => x.id === curId);
+  r.ings.forEach(i => { if (!db.shop.items.some(s => s.name === i.name)) db.shop.items.push({ name: i.name, checked: !i.seasoning, price: '', seasoning: i.seasoning }); });
+  save(); toast('장보기에 담았어요.');
+};
+$('dDel').onclick = () => {
+  const r = db.recipes.find(x => x.id === curId);
+  if (!r) return;
+  if (!confirm(`'${r.title}'을(를) 지울까요? 되돌릴 수 없어요.`)) return;
+  db.recipes = db.recipes.filter(x => x.id !== curId); db.week = db.week.map(x => x === curId ? '' : x);
+  for (const plan of Object.values(db.monthPlans || {})) plan.forEach((id, i) => { if (id === curId) plan[i] = ''; });
+  save(); view = 'home'; showTab('recipes'); toast('지웠어요.');
+};
+$('editCancel').onclick = () => { view = editing ? 'detail' : 'home'; showView(); if (view === 'home') showTab(tab); };
+$('addIngRow').onclick = () => ingRow();
+$('addStepRow').onclick = () => stepRow();
+// 분석은 사용자가 요청할 때만 실행하고, 결과는 저장 전 검토 가능한 초안으로 넣는다.
+async function autoFetch(){
+  const url = $('fUrl').value.trim();
+  if (!url) { toast('요리 영상 링크를 넣어 주세요.'); return; }
+  const button = $('fAuto'), status = $('fAnalysisStatus');
+  if (hosted) { status.textContent = '영상 자동 분석은 아직 준비 중이에요. 아래에 직접 적어 주세요.'; toast(status.textContent); return; }
+  button.disabled = true; button.textContent = '영상 분석 중…';
+  status.textContent = '영상과 음성을 살펴 레시피 초안을 만들고 있어요.';
+  try {
+    let j = {};
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const res = await fetch('/api/analyze-recipe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url }) });
+      j = await res.json().catch(() => ({}));
+      if (res.status === 404) throw new Error('서버가 이전 버전이에요. 앱 서버를 재시작한 뒤 다시 분석해 주세요.');
+      if (j.error?.includes('(503)') && attempt < 2) {
+        status.textContent = `Google Gemini가 혼잡해 다시 요청하고 있어요 (${attempt + 1}/2)`;
+        await new Promise(resolve => setTimeout(resolve, 1500 * (attempt + 1)));
+        continue;
+      }
+      if (!res.ok) throw new Error(j.error?.includes('(503)') ? 'Gemini 서버가 계속 혼잡해 분석을 마치지 못했어요. 잠시 후 다시 시도해 주세요.' : (j.error || '영상 분석을 마치지 못했어요.'));
+      break;
+    }
+    const r = j.recipe;
+    if (!r?.title || !r.steps?.length) throw new Error(r?.analysisNotes?.join(' ') || '영상에서 요리 단계를 확인하지 못했어요.');
+    $('fTitle').value = r.title;
+    $('fServ').value = Math.max(1, Number(r.servings) || 1);
+    $('fIngs').innerHTML = ''; $('fSteps').innerHTML = '';
+    (r.ingredients || []).forEach(ing => ingRow(ing));
+    (r.steps || []).forEach(step => stepRow({
+      text: step.text, min: step.min || '', start: step.start ?? '', end: step.end ?? ''
+    }));
+    if (!r.ingredients?.length) ingRow();
+    $('fAnalysisNotes').value = JSON.stringify(r.analysisNotes || []);
+    const notes = r.analysisNotes?.length ? ` 확인할 점: ${r.analysisNotes.join(' ')}` : '';
+    status.textContent = `영상 분석 초안을 채웠어요. 재료량과 단계 구간을 확인해 주세요.${notes}`;
+    toast('레시피 초안을 채웠어요. 내용을 확인해 주세요.');
+  } catch (e) {
+    status.textContent = e.message || '영상 분석을 마치지 못했어요.';
+    toast(e.message || '영상 분석을 마치지 못했어요.');
+  } finally {
+    button.disabled = false; button.textContent = '영상에서 레시피 자동 채우기';
+  }
+}
+$('fAuto').onclick = autoFetch;
+$('fSave').onclick = () => {
+  const d = readEdit();
+  d.subs = parseSubs($('fSubs').value);
+  d.segs = matchSegs(d.steps, d.subs);
+  if (!d.title) return toast('요리 이름을 적어 주세요.');
+  if (!d.steps.length) return toast('단계를 하나 이상 적어 주세요.');
+  if (editing) Object.assign(editing, d);
+  else db.recipes.unshift({ id: uid(), ...d });
+  save(); curId = editing ? editing.id : db.recipes[0].id; editing = null;
+  view = 'detail'; openDetail(curId); toast('저장했어요.');
+};
+$('weekToShop').onclick = () => { shopItemsFromWeek(); save(); showTab('shop'); toast('장보기에 담았어요.'); };
+$('showWeek').onclick = () => { $('weekView').classList.remove('hidden'); $('monthView').classList.add('hidden'); $('showWeek').classList.add('on'); $('showMonth').classList.remove('on'); $('homeTitle').textContent = '이번 주 식단'; $('homeIntro').textContent = '모아둔 레시피로 일주일의 요리를 골라보세요.'; };
+$('showMonth').onclick = () => { $('weekView').classList.add('hidden'); $('monthView').classList.remove('hidden'); $('showWeek').classList.remove('on'); $('showMonth').classList.add('on'); $('homeTitle').textContent = '한 달 식단'; $('homeIntro').textContent = '날짜별로 요리를 골라보세요.'; renderMonth(); };
+$('monthPlan').onchange = e => {
+  if (e.target.dataset.monthDay === undefined) return;
+  const now = new Date(), key = `${now.getFullYear()}-${now.getMonth() + 1}`;
+  db.monthPlans[key][Number(e.target.dataset.monthDay)] = e.target.value; save();
+};
+$('monthToShop').onclick = () => {
+  const now = new Date(), key = `${now.getFullYear()}-${now.getMonth() + 1}`;
+  if (!db.monthPlans?.[key]?.some(Boolean)) return toast('식단에 요리를 먼저 골라 주세요.');
+  shopItemsFromWeek(db.monthPlans[key]); save(); showTab('shop'); toast('한 달 재료를 담았어요.');
+};
+$('weekRefill').onclick = () => { db.weekAutoStart = ''; ensureWeekRecommendations(); renderBook(); toast('빈 날짜에 추천을 채웠어요.'); };
+$('weekPlan').onchange = e => {
+  if (e.target.dataset.weekDay === undefined) return;
+  const index = Number(e.target.dataset.weekDay), selected = e.target.value, previous = db.week[index] || '';
+  while (db.week.length < 7) db.week.push('');
+  const oldIndex = selected ? db.week.indexOf(selected) : -1;
+  if (oldIndex >= 0 && oldIndex !== index) db.week[oldIndex] = previous;
+  db.week[index] = selected; save(); renderBook();
+};
+$('addToCart').onclick = () => {
+  const selected = db.shop.items.filter(it => it.checked);
+  if (!selected.length) return toast('담을 재료를 선택해 주세요.');
+  selected.forEach(it => { it.inCart = true; it.cartQty = it.cartQty || 1; });
+  save(); showTab('cart'); toast('장바구니에 담았어요.');
+};
+$('budget').oninput = () => { db.shop.budget = Number($('budget').value) || 0; save(); renderShop(); };
+if (hosted) $('priceKey').closest('details').hidden = true;
+$('savePriceKey').onclick = async () => {
+  const key = $('priceKey').value.trim();
+  if (!key) return $('priceKeyStatus').textContent = '인증키를 입력해 주세요.';
+  try {
+    const r = await fetch('/api/configure-price-key', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key})});
+    const data = await r.json(); if (!r.ok) throw new Error(data.error || '연결하지 못했어요.');
+    $('priceKey').value = ''; $('priceKeyStatus').textContent = '연결했어요. 가격을 다시 확인할게요.';
+    for (const [name, value] of Object.entries(db.shop.referencePrices || {})) if (value.error) delete db.shop.referencePrices[name];
+    save(); renderShop();
+  } catch (e) { $('priceKeyStatus').textContent = e.message || '연결하지 못했어요.'; }
+};
+document.getElementById('shopList').addEventListener('input', e => {
+  const k = e.target.dataset.price; if (k === undefined) return;
+  // 목록을 다시 그리면 입력 중인 칸의 커서가 사라져서 저장만 한다
+  db.shop.items[k].price = e.target.value; save(); updateCartTotals();
+});
+document.getElementById('shopList').addEventListener('input', e => {
+  const name = e.target.dataset.grams; if (name === undefined) return;
+  db.shop.unitGrams = db.shop.unitGrams || {};
+  db.shop.unitGrams[name] = Number(e.target.value) || 0; save(); renderEstimate();
+});
+document.getElementById('cartList').addEventListener('input', e => {
+  const k = e.target.dataset.cartPrice; if (k === undefined) return;
+  db.shop.items[k].price = e.target.value; save();
+  updateCartTotals();
+});
+$('addItem').onclick = () => {
+  const v = $('newItem').value.trim(); if (!v) return;
+  db.shop.items.push({ name: v, checked: true, price: '', seasoning: false }); $('newItem').value = ''; save(); renderShop();
+};
+$('newItem').onkeydown = e => { if (e.key === 'Enter') $('addItem').click(); };
+$('cookExit').onclick = closeCook;
+$('cookStart').onclick = () => {
+  if (cookTick) return stopTimer();
+  if (cookLeft <= 0) return;
+  $('cookStart').textContent = '멈춤';
+  cookTick = setInterval(() => {
+    cookLeft--; $('cookTime').textContent = fmt(Math.max(cookLeft, 0));
+    if (cookLeft <= 0) { stopTimer(); toast('타이머가 끝났어요.'); }
+  }, 1000);
+};
+$('cookPrev').onclick = () => { if (cookIdx > 0) cookShow(cookIdx - 1); };
+$('cookNext').onclick = () => {
+  const r = db.recipes.find(x => x.id === curId);
+  if (cookIdx < r.steps.length - 1) cookShow(cookIdx + 1); else closeCook();
+};
+
+$('today').textContent = new Date().toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'short' });
+showTab('recipes');
+})();
+</script>
+</body>
+</html>
