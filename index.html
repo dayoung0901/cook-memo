@@ -54,7 +54,11 @@ input:focus,textarea:focus,select:focus{border-color:var(--tomato);box-shadow:0 
 .sheet-box .btn{flex:1}
 .pick{min-height:var(--tap);padding:8px 14px;border-radius:var(--r-sm);border:1px solid var(--line);background:#fff;font-size:15px;font-weight:600}
 .pick.on{background:var(--soft);border-color:var(--tomato)}
-.chips button.tape{min-height:32px;cursor:pointer}
+.chips button.tape{min-height:var(--tap);padding:4px 14px;font-size:14px;cursor:pointer}
+a.meta{display:inline-flex;align-items:center;min-height:var(--tap)}
+summary.meta{padding:12px 0;cursor:pointer}
+.ing-row label{display:inline-flex;align-items:center;gap:8px;min-height:var(--tap)}
+.ing-row input[type=checkbox]{width:20px;height:20px}
 .sheet:not(.hidden)~.toast{bottom:auto;top:24px}
 .week-table{width:calc(100% + 8px);margin:16px -4px 14px;border-collapse:separate;border-spacing:4px;table-layout:fixed}
 .week-table th{color:var(--muted);font-size:12px;font-weight:700;padding:2px 0;text-align:center}
@@ -82,7 +86,8 @@ input:focus,textarea:focus,select:focus{border-color:var(--tomato);box-shadow:0 
 .compare-head{display:flex;align-items:center;gap:8px}
 .compare-controls{display:flex;gap:6px;margin-top:12px}
 #vDetail.comparing #dPlayer > div > div{width:min(100%,180px)!important}
-.check{width:28px;height:28px;border-radius:6px;border:2px solid #CFC6BE;background:#fff;flex:none;cursor:pointer;transition:background-color .15s,border-color .15s}
+.check{width:28px;height:28px;border-radius:6px;border:2px solid #8A817C;background:#fff;flex:none;cursor:pointer;position:relative;transition:background-color .15s,border-color .15s}
+.check::after{content:"";position:absolute;inset:-10px}
 .check.on{border-color:var(--tomato);background:var(--tomato) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/18px no-repeat}
 .bar{position:fixed;left:0;right:0;bottom:0;background:linear-gradient(rgba(255,255,255,0),var(--paper) 30%);padding:22px 18px calc(14px + env(safe-area-inset-bottom,0));display:flex;flex-wrap:wrap;gap:10px;justify-content:center;z-index:5}
 .bar .btn{flex:1 1 30%;max-width:520px;padding:16px 8px;font-size:16px;white-space:nowrap}
@@ -121,7 +126,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--tomato);box-shadow:0 
 .cook :focus-visible{outline-color:#FFFFFF}
 ::selection{background:var(--soft);color:var(--ink)}
 input,textarea{caret-color:var(--hot)}
-::placeholder{color:#8A817C;opacity:1}
+::placeholder{color:#756C67;opacity:1}
 input[type=checkbox]{accent-color:var(--hot)}
 input[type=number],#total,#left,#cookTime,.estimate-sum{font-variant-numeric:tabular-nums}
 a{color:var(--hot);text-underline-offset:3px}
@@ -143,11 +148,11 @@ a{color:var(--hot);text-underline-offset:3px}
 .corner{font-size:12px;font-weight:700;color:var(--muted);padding:14px 0 2px}
 .corner:first-child{padding-top:0}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px}
-.cal div{min-height:52px;background:#fff;border:1px solid var(--line);border-radius:6px;padding:4px;font-size:11px;line-height:1.25;overflow:hidden;overflow-wrap:anywhere}
+.cal>div{min-height:52px;background:#fff;border:1px solid var(--line);border-radius:6px;padding:4px;font-size:11px;line-height:1.25;overflow:hidden;overflow-wrap:anywhere}
 .cal .d{color:var(--muted);font-size:10px}
 .cal .on{background:var(--soft);color:var(--ink);font-weight:600;border-color:var(--tomato)}
 .cal .pad{background:transparent;border:0}
-.stars button{background:transparent;font-size:22px;padding:0 2px;color:#CFC6BE;min-width:32px;min-height:32px}
+.stars button{background:transparent;font-size:22px;padding:0;color:#8A817C;min-width:var(--tap);min-height:var(--tap)}
 .stars button.on{color:var(--tomato)}
 </style>
 </head>
@@ -174,14 +179,14 @@ a{color:var(--hot);text-underline-offset:3px}
     <details class="more" id="pantryBox"><summary>집에 있는 재료로 찾기</summary>
     <input id="pantry" type="text" placeholder="감자, 양파, 계란" aria-label="집에 있는 재료">
     <div class="chips" id="pantryChips"></div></details>
-    <div class="section-head"><div class="h2" id="listHeading">저장한 레시피</div><span class="meta" id="recipeCount"></span></div>
+    <div class="section-head"><div class="h2" role="heading" aria-level="2" id="listHeading">저장한 레시피</div><span class="meta" id="recipeCount"></span></div>
     <div id="list"></div>
   </section>
 
   <section id="tabBook" class="hidden">
     <div class="week-options"><button class="pill on" id="showWeek">이번 주</button><button class="pill" id="showMonth">한 달</button><button class="pill" id="showDiary">해먹은 기록</button></div>
     <div id="weekView">
-    <div class="h2" id="weekHeading">이번 주 추천</div>
+    <div class="h2" role="heading" aria-level="2" id="weekHeading">이번 주 추천</div>
     <div id="weekPlan"></div>
     <div class="week-options"><button class="btn alt small" id="weekRefill">빈 날짜 추천 채우기</button><button class="btn small" id="weekToShop">이번 주 재료 장보기 →</button></div>
     <details class="more"><summary>레시피 직접 고르기</summary>
@@ -191,13 +196,13 @@ a{color:var(--hot);text-underline-offset:3px}
     <div class="card" id="weekIngs"></div></details>
     </div>
     <div id="monthView" class="hidden">
-      <div class="h2" id="monthHeading"></div>
+      <div class="h2" role="heading" aria-level="2" id="monthHeading"></div>
       <div class="meta">저장한 레시피로 추천했어요. 날짜별 요리는 직접 바꿀 수 있어요.</div>
       <div id="monthPlan"></div>
       <button class="btn small" id="monthToShop" style="width:100%;margin-top:16px">한 달 재료 장보기 →</button>
     </div>
     <div id="diaryView" class="hidden">
-      <div class="h2" id="diaryHeading"></div>
+      <div class="h2" role="heading" aria-level="2" id="diaryHeading"></div>
       <div class="meta" id="diaryCount"></div>
       <div class="cal" id="diaryCal"></div>
       <div class="row" style="margin-top:14px;border:0"><input id="diaryName" placeholder="레시피 없이 만든 요리 이름" aria-label="레시피 없이 만든 요리 이름"><button class="btn small" id="diaryAdd">기록</button></div>
@@ -209,7 +214,7 @@ a{color:var(--hot);text-underline-offset:3px}
     <div class="week-options" style="margin-top:0"><button class="pill" data-tab="shop">살 것</button><button class="pill" data-tab="cart" id="cartNav">담은 것</button></div>
     <div id="shopListView">
       <div class="card" id="shopList"></div>
-      <div class="row" style="margin-top:10px"><input id="newItem" placeholder="직접 추가할 재료"><button class="btn small" id="addItem">추가</button></div>
+      <div class="row" style="margin-top:10px"><input id="newItem" placeholder="직접 추가할 재료" aria-label="직접 추가할 재료"><button class="btn small" id="addItem">추가</button></div>
       <button class="btn" id="addToCart" style="width:100%;margin-top:12px">선택한 재료 담기</button>
       <details class="more" id="priceBox"><summary>가격·예상 금액 보기</summary>
       <div class="meta">참고 가격은 공공기관 조사 가격이라 쿠팡 판매가격과 다를 수 있어요.</div>
@@ -217,7 +222,7 @@ a{color:var(--hot);text-underline-offset:3px}
       <div class="card" id="estimate"></div></details>
     </div>
     <div id="shopCartView" class="hidden">
-    <div class="h2">담은 재료</div>
+    <div class="h2" role="heading" aria-level="2">담은 재료</div>
     <div class="meta">담은 재료의 가격과 수량을 입력하면 예상 금액을 볼 수 있어요. 합계에는 입력한 가격만 반영돼요.</div>
     <div class="card" id="cartList"></div>
     <div class="card totals">
@@ -244,7 +249,7 @@ a{color:var(--hot);text-underline-offset:3px}
   <div class="detail-actions"><button class="btn" id="dCook">요리 시작</button></div>
   <section id="comparePanel" class="hidden">
     <button class="pill" id="compareClose">← 비교 닫기</button>
-    <div class="h2">어떤 레시피와 비교할까요?</div>
+    <div class="h2" role="heading" aria-level="2">어떤 레시피와 비교할까요?</div>
     <div class="meta">비교할 레시피를 선택해 주세요. 같은 이름의 요리가 먼저 보여요.</div>
     <select id="compareSelect" aria-label="비교할 레시피" style="margin-top:8px"></select>
     <div class="compare-controls" aria-label="비교 항목">
@@ -255,9 +260,9 @@ a{color:var(--hot);text-underline-offset:3px}
     <button class="btn alt small hidden" id="compareMore" style="margin-top:10px;width:100%">전체 보기</button>
   </section>
   <div id="detailContents">
-    <div class="h2">재료</div>
+    <div class="h2" role="heading" aria-level="2">재료</div>
     <div class="card" id="dIngs"></div>
-    <div class="h2">단계</div>
+    <div class="h2" role="heading" aria-level="2">단계</div>
     <div class="card" id="dSteps"></div>
   </div>
   <div class="detail-footer">
@@ -283,18 +288,18 @@ a{color:var(--hot);text-underline-offset:3px}
     <button class="btn" id="fAuto">영상에서 레시피 자동 채우기</button>
     <div class="meta" id="fAnalysisStatus" style="margin-top:8px">공개 영상을 분석해 초안을 만들어요. 결과를 확인한 뒤 저장하세요.</div>
   </div>
-  <div class="section-head"><div class="h2">레시피 확인</div><span class="meta">분석 후 수정 가능</span></div>
+  <div class="section-head"><div class="h2" role="heading" aria-level="2">레시피 확인</div><span class="meta">분석 후 수정 가능</span></div>
   <label class="lbl" for="fTitle" style="display:block">요리 이름</label><input id="fTitle" placeholder="영상 분석 시 자동으로 입력돼요">
   <label class="lbl" for="fServ" style="display:block">몇 인분</label><input id="fServ" type="number" min="1" value="2" inputmode="numeric">
   <input id="fAnalysisNotes" type="hidden" value="[]">
-  <div class="h2">재료</div>
+  <div class="h2" role="heading" aria-level="2">재료</div>
   <div class="meta">재료마다 손질법, 세척, 남은 재료 보관법을 적어 두면 요리 화면에서 볼 수 있어요.</div>
   <div id="fIngs"></div>
   <button class="btn alt small" id="addIngRow" style="margin-top:10px">+ 재료 추가</button>
-  <div class="h2">단계</div>
+  <div class="h2" role="heading" aria-level="2">단계</div>
   <div id="fSteps"></div>
   <button class="btn alt small" id="addStepRow" style="margin-top:10px">+ 단계 추가</button>
-  <div class="h2">자막 (선택)</div>
+  <div class="h2" role="heading" aria-level="2">자막 (선택)</div>
   <div class="meta">직접 붙여넣은 자막에 시간이 있으면 단계별 영상 구간을 맞추는 데 사용해요.</div>
   <textarea id="fSubs" rows="6" aria-label="자막" placeholder="0:05 오징어와 새우 넣고 볶아요&#10;0:40 대파 넣어요" style="margin-top:8px"></textarea>
   <div class="bar"><button class="btn" id="fSave">저장</button></div>
@@ -302,7 +307,7 @@ a{color:var(--hot);text-underline-offset:3px}
 </main>
 
 <!-- 요리 모드 -->
-<div class="cook hidden" id="vCook">
+<div class="cook hidden" id="vCook" role="dialog" aria-modal="true" aria-label="요리 모드">
   <div class="row" style="border:0;padding:0"><button class="pill" id="cookExit">나가기</button><span class="grow" style="text-align:right" id="cookN"></span></div>
   <div class="meta" id="cookTitle" style="margin-top:14px"></div>
   <div id="cookPlayer" class="hidden" style="margin-top:12px"></div>
@@ -325,7 +330,7 @@ a{color:var(--hot);text-underline-offset:3px}
 
 <div class="sheet hidden" id="leftSheet" role="dialog" aria-modal="true" aria-labelledby="leftHead">
   <div class="sheet-box">
-    <div class="h2" id="leftHead" style="margin-top:0">남은 재료가 있나요?</div>
+    <div class="h2" role="heading" aria-level="2" id="leftHead" style="margin-top:0">남은 재료가 있나요?</div>
     <div class="meta">남은 것만 눌러 주세요. 그걸로 다음 끼니를 찾아 드릴게요.</div>
     <div class="chips" id="leftChips" style="margin-top:14px"></div>
     <div style="display:flex;gap:8px;margin-top:20px"><button class="btn alt" id="leftNone">다 썼어요</button><button class="btn" id="leftGo">다음 끼니 찾기</button></div>
@@ -398,6 +403,7 @@ function showTab(t){
   };
   [$('homeTitle').textContent, $('homeIntro').textContent] = headings[t];
   document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  document.querySelectorAll('.tabs .tab').forEach(b => b.setAttribute('aria-current', b.dataset.tab === (t === 'cart' ? 'shop' : t) ? 'page' : 'false'));
   if (t === 'cart') document.querySelector('.tabs [data-tab="shop"]').classList.add('on');
   $('vHome').classList.toggle('on-recipes', t === 'recipes');
   $('tabRecipes').classList.toggle('hidden', t !== 'recipes');
@@ -423,6 +429,14 @@ const ingKey = name => recipeNameKey(name).replace('계란', '달걀');
 const pantryKeys = () => (db.pantry || '').split(/[,\s]+/).map(ingKey).filter(Boolean);
 const atHome = (name, have = pantryKeys()) => { const k = ingKey(name); return !!k && have.some(h => k.includes(h) || h.includes(k)); };
 // 장보기에 재료 넣기: 집에 있는 재료와 조미료는 체크를 빼 둔다
+const pantryList = () => (db.pantry || '').split(/[,\s]+/).filter(Boolean);
+const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+// 집 재료마다 처음 적힌 날을 남기고, 목록에서 빠진 재료의 날짜는 지운다
+function stampPantry(){
+  const at = db.pantryAt || {}, list = pantryList();
+  db.pantryAt = Object.fromEntries(list.map(n => [n, at[n] || dayKey()]));
+}
+const pantryDays = n => { const t = db.pantryAt?.[n]; return t ? Math.round((new Date(dayKey()) - new Date(t)) / 86400000) : 0; };
 function addShopItem(i){
   if (!i.name || db.shop.items.some(s => s.name === i.name)) return;
   const home = atHome(i.name);
@@ -442,7 +456,7 @@ function renderList(){
       return lack.length < main.length;
     }).sort((a, b) => missing.get(a.id).length - missing.get(b.id).length);
   }
-  $('pantryChips').innerHTML = (db.pantry || '').split(/[,\s]+/).filter(Boolean).map(n => `<button class="tape" data-pantry-del="${esc(n)}" aria-label="${esc(n)} 지우기">${esc(n)} ×</button>`).join('');
+  $('pantryChips').innerHTML = pantryList().map(n => { const d = pantryDays(n); return `<button class="tape" data-pantry-del="${esc(n)}" aria-label="${esc(n)}${d ? ` ${d}일째` : ''} 지우기">${esc(n)}${d ? ` · ${d}일째` : ''} ×</button>`; }).join('');
   $('listHeading').textContent = have.length ? '집 재료로 만들 요리' : '저장한 레시피';
   $('recipeCount').textContent = `${items.length}개`;
   $('list').innerHTML = items.length ? items.map(r => `
@@ -468,13 +482,14 @@ function ensureWeekRecommendations(){
   const selected = db.weekAutoStart ? [] : db.week.slice(0, 7).map(id => db.recipes.some(r => r.id === id) ? id : '');
   const ingredients = r => new Set(r.ings.filter(i => !i.seasoning).map(i => recipeNameKey(i.name)).filter(Boolean));
   const candidates = db.recipes.filter(r => !selected.includes(r.id));
+  const have = pantryKeys(); // 남은 재료를 쓰는 요리 먼저
   while (selected.filter(Boolean).length < 7 && candidates.length) {
     const selectedRecipes = db.recipes.filter(r => selected.includes(r.id));
     for (let i = candidates.length - 1; i >= 0; i--) if (selectedRecipes.some(r => recipeNameKey(r.title) === recipeNameKey(candidates[i].title))) candidates.splice(i, 1);
     if (!candidates.length) break;
     const reference = selectedRecipes.length ? selectedRecipes : candidates;
     candidates.sort((a, b) => {
-      const score = r => { const own = ingredients(r); return reference.filter(x => x.id !== r.id).reduce((n, x) => n + [...ingredients(x)].filter(name => own.has(name)).length, 0); };
+      const score = r => { const own = ingredients(r); return 2 * r.ings.filter(i => !i.seasoning && atHome(i.name, have)).length + reference.filter(x => x.id !== r.id).reduce((n, x) => n + [...ingredients(x)].filter(name => own.has(name)).length, 0); };
       return score(b) - score(a);
     });
     const next = candidates.shift().id, empty = selected.findIndex(id => !id);
@@ -682,8 +697,8 @@ function renderEstimate(needs = weekNeeds()){
     else verdict = `예산 ${won(budget)} 안에 들어요. 남는 금액은 ${won(Math.round(budget - max))}~${won(Math.round(budget - min))}이에요.`;
   }
   $('estimate').innerHTML = !checked.length
-    ? '<div class="h2">예상 금액</div><div class="meta">살 재료를 체크하면 예상 금액을 계산해요.</div>'
-    : `<div class="h2">예상 금액</div>
+    ? '<div class="h2" role="heading" aria-level="2">예상 금액</div><div class="meta">살 재료를 체크하면 예상 금액을 계산해요.</div>'
+    : `<div class="h2" role="heading" aria-level="2">예상 금액</div>
       <div class="meta">이번 주 식단의 양과 공공 소매 조사 가격으로 계산한 참고값이에요. 포장 단위 구매비, 배송비, 쿠팡 실제 가격과 다를 수 있어요.</div>
       ${known ? `<div class="estimate-sum">${won(Math.round(min))} ~ ${won(Math.round(max))}</div>` : '<div class="meta" style="margin-top:8px;color:var(--ink)">아직 계산할 수 있는 재료가 없어요. g·kg으로 적힌 재료나 1개 무게를 넣은 재료부터 계산돼요.</div>'}
       ${verdict ? `<div class="meta" style="color:${color};margin-top:4px">${esc(verdict)}</div>` : ''}
@@ -789,17 +804,17 @@ function ingRow(i = {name:'', amount:'', unit:'', seasoning:false, prep:'', wash
   const d = document.createElement('div'); d.className = 'ing-row';
   d.innerHTML = `
     <div class="r1"><input placeholder="재료" aria-label="재료 이름" value="${esc(i.name)}" data-k="name"><input placeholder="양" aria-label="양" value="${esc(i.amount)}" data-k="amount"><input placeholder="단위" aria-label="단위" value="${esc(i.unit)}" data-k="unit"><button class="small-x" aria-label="재료 지우기">×</button></div>
-    <div class="row" style="padding:6px 0;border:0"><label class="meta"><input type="checkbox" data-k="seasoning" ${i.seasoning ? 'checked' : ''} style="width:auto"> 조미료</label></div>
-    <input placeholder="손질법 (예: 어슷하게 썰기)" value="${esc(i.prep)}" data-k="prep" style="margin-top:4px">
-    <input placeholder="세척법 (예: 흐르는 물에 헹구기)" value="${esc(i.wash)}" data-k="wash" style="margin-top:6px">
-    <input placeholder="보관법 (예: 냉장 2주, 남으면 냉동)" value="${esc(i.store)}" data-k="store" style="margin-top:6px">`;
+    <div class="row" style="padding:6px 0;border:0"><label class="meta"><input type="checkbox" data-k="seasoning" ${i.seasoning ? 'checked' : ''}> 조미료</label></div>
+    <input placeholder="손질법 (예: 어슷하게 썰기)" aria-label="손질법" value="${esc(i.prep)}" data-k="prep" style="margin-top:4px">
+    <input placeholder="세척법 (예: 흐르는 물에 헹구기)" aria-label="세척법" value="${esc(i.wash)}" data-k="wash" style="margin-top:6px">
+    <input placeholder="보관법 (예: 냉장 2주, 남으면 냉동)" aria-label="보관법" value="${esc(i.store)}" data-k="store" style="margin-top:6px">`;
   d.querySelector('.small-x').onclick = () => d.remove();
   $('fIngs').appendChild(d);
 }
 function stepRow(s = {text:'', min:'', start:'', end:''}){
   const d = document.createElement('div'); d.className = 'step-row';
   d.innerHTML = `
-    <textarea rows="2" placeholder="이 단계에서 할 일" data-k="text">${esc(s.text)}</textarea>
+    <textarea rows="2" placeholder="이 단계에서 할 일" aria-label="이 단계에서 할 일" data-k="text">${esc(s.text)}</textarea>
     <div class="r1" style="display:flex;gap:6px;margin-top:6px">
       <input type="number" min="0" step="0.5" inputmode="decimal" placeholder="분" aria-label="걸리는 시간(분)" value="${esc(s.min)}" data-k="min">
       <input type="number" min="0" inputmode="numeric" placeholder="시작 초" aria-label="영상 시작(초)" value="${esc(s.start)}" data-k="start">
@@ -1006,6 +1021,8 @@ $('q').oninput = renderList;
 $('pantry').value = db.pantry || '';
 $('pantryBox').open = !!db.pantry;
 $('pantry').oninput = e => { db.pantry = e.target.value; save(); renderList(); };
+// 글자를 치는 중간 조각에 날짜가 붙지 않게, 입력을 마쳤을 때만 날짜를 남긴다
+$('pantry').onchange = () => { stampPantry(); save(); renderList(); };
 $('btnNew').onclick = () => openEdit(null);
 $('backHome').onclick = () => { view = 'home'; showTab(tab); };
 $('dEdit').onclick = () => openEdit(curId);
@@ -1121,13 +1138,24 @@ function addDiary(title, recipeId = ''){
 $('dCooked').onclick = () => { const r = db.recipes.find(x => x.id === curId); if (!r) return; addDiary(r.title, r.id); toast('해먹은 기록에 남겼어요.'); askLeftovers(r); };
 
 // ----- 남은 재료 이어 쓰기: 요리를 끝내면 남은 재료를 집 재료(db.pantry)에 남기고 그걸로 다음 끼니를 찾는다 -----
-const pantryList = () => (db.pantry || '').split(/[,\s]+/).filter(Boolean);
-function setPantry(list){ db.pantry = list.join(', '); $('pantry').value = db.pantry; save(); }
+function setPantry(list){ db.pantry = list.join(', '); $('pantry').value = db.pantry; stampPantry(); save(); }
+let leftFrom = null;
+// 바깥을 누르거나 Esc: 집 재료를 바꾸지 않고 닫는다
+function dismissLeftovers(){ $('leftSheet').classList.add('hidden'); leftFrom?.focus?.(); }
+$('leftSheet').onclick = e => { if (e.target === $('leftSheet')) dismissLeftovers(); };
+$('leftSheet').onkeydown = e => {
+  if (e.key === 'Escape') return dismissLeftovers();
+  if (e.key !== 'Tab') return;
+  const f = [...$('leftSheet').querySelectorAll('button')], a = document.activeElement;
+  if (e.shiftKey && a === f[0]) { e.preventDefault(); f.at(-1).focus(); }
+  else if (!e.shiftKey && a === f.at(-1)) { e.preventDefault(); f[0].focus(); }
+};
 function askLeftovers(r){
   const main = [...new Set(r.ings.filter(i => !i.seasoning && i.name.trim()).map(i => i.name.trim()))];
   if (!main.length) return;
   const have = pantryKeys();
   $('leftChips').innerHTML = main.map(n => { const on = atHome(n, have); return `<button class="pick${on ? ' on' : ''}" data-left="${esc(n)}" aria-pressed="${on}">${esc(n)}</button>`; }).join('');
+  leftFrom = document.activeElement;
   $('leftSheet').classList.remove('hidden');
   $('leftGo').focus();
 }
